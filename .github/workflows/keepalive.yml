@@ -1,0 +1,26 @@
+name: keepalive
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        run: |
+          curl -fsS -X POST "https://ypqgcuzftqeuanucthwu.supabase.co/rest/v1/rpc/keepalive" \
+            -H "apikey: sb_publishable_TtAo3ki08aG4-JY6XjEy1A_B1PILhZl" \
+            -H "Content-Type: application/json" -d '{}'
+      - name: Weekly heartbeat commit so GitHub keeps the schedule enabled
+        run: |
+          if [ "$(date -u +%u)" = "7" ]; then
+            date -u > heartbeat.txt
+            git config user.name "keepalive"
+            git config user.email "keepalive@users.noreply.github.com"
+            git add heartbeat.txt
+            git commit -m "heartbeat" && git push
+          fi
